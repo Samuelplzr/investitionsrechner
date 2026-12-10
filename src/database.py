@@ -1,46 +1,69 @@
 import sqlite3
-from pathlib import Path 
+from datetime import date
+from pathlib import Path
 
 DB_Path = Path("data/payments.db")
+
 
 def get_connection():
     DB_Path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_Path)
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn 
+    return conn
+
 
 def init_db():
     with get_connection() as conn:
         cursor = conn.cursor()
-
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS payments(
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                description TEXT,   
-                type TEXT, 
+                type TEXT,
                 amount REAL,
-                time DATE
-                );
-        """)    # type can only be deposit and withdrawl
+                time DATE,
+                description TEXT
+            );
+        """)
+
 
 def get_payment(payment_id: int):
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("""
-            SELECT id, description, type, amount, time 
+            SELECT id, type, amount, time, description
             FROM payments
-            WHERE id = ?                
-            """, (payment_id,))
+            WHERE id = ?
+        """, (payment_id,))
 
         payment = cursor.fetchone()
 
         if payment is None:
             return None
+        else:
+            return {
+                "id": payment[0],
+                "type": payment[1],
+                "amount": payment[2],
+                "time": date.fromisoformat(payment[3]),
+                "description": payment[4]
+            }
 
-        return {
-            "id":payment[0],
-            "description":payment[1],
-            "type":payment[2],
-            "amount":payment[3],
-            "time":payment[4]
-        }
+
+def add_payment(type: str, amount: float, time: date, description: str) -> int:
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO payments (type, amount, time, description)
+            VALUES (?, ?, ?, ?)
+        """, (type, amount, time.isoformat(), description))
+        return cursor.lastrowid
+
+
+def delete_payment(payment_id: int) -> bool:
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            DELETE FROM payments
+            WHERE id = ?
+        """, (payment_id,))
+        return cursor.rowcount > 0
