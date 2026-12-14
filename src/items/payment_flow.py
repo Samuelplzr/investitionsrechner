@@ -1,4 +1,5 @@
 from src.items.payment import Payment
+from datetime import datetime
 
 
 class PaymentFlow:
@@ -12,7 +13,15 @@ class PaymentFlow:
         self.withdrawal_list = []
         self.divide_payment_list()
 
-    def add_payment(self, payment: Payment):
+    def __str__(self):
+        str = ""
+        for payment in self.payment_list:
+            str = str + f"""{payment} 
+---------------------------------------------------------------------
+"""
+        return str
+
+    def add_payment_to_flow(self, payment: Payment):
         self.payment_list.append(payment)
         if payment.type == "deposit":
             self.deposit_list.append(payment)
@@ -28,3 +37,35 @@ class PaymentFlow:
                 self.deposit_list.append(payment)
             else:
                 self.withdrawal_list.append(payment)
+
+
+    def merge_sort_datetime(self, payments: list[Payment] | None = None) -> list[Payment]:
+        if payments is None:
+            payments = self.payment_list
+        
+        if len(payments) <= 1:
+            return payments
+
+        mitte = len(payments) // 2
+        links = self.merge_sort_datetime(payments[:mitte])
+        rechts = self.merge_sort_datetime(payments[mitte:])
+
+        return self.merge_datetime(links, rechts)
+
+    @staticmethod
+    def merge_datetime(links, rechts):
+        sorted_payment_list = []
+        i = j = 0
+
+        while i < len(links) and j < len(rechts):
+            if links[i].time <= rechts [j].time:
+                sorted_payment_list.append(links[i])
+                i += 1
+            else:
+                sorted_payment_list.append(rechts[j])
+                j += 1
+
+        sorted_payment_list.extend(links[i:])
+        sorted_payment_list.extend(rechts[j:])
+
+        return sorted_payment_list

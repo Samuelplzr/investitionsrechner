@@ -26,6 +26,59 @@ def init_db():
         """)
 
 
+def get_all_payments():
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        payments = cursor.execute("""
+            SELECT id, type, amount, time, description
+            FROM payments""")
+        rv = []
+        for (id, type, amount, time, description) in payments:
+            rv.append({
+                "id" : id,
+                "type" : type,
+                "amount" : amount,
+                "time" : date.fromisoformat(time),
+                "description" : description
+            })
+        return rv
+
+def get_all_deposits():
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        payments = cursor.execute("""
+            SELECT id, type, amount, time, description
+            FROM payments
+            WHERE type = 'deposit'""")
+        rv = []
+        for (id, type, amount, time, description) in payments:
+            rv.append({
+                "id" : id,
+                "type" : type,
+                "amount" : amount,
+                "time" : date.fromisoformat(time),
+                "description" : description
+            })
+        return rv
+
+def get_all_withdrawals():
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        payments = cursor.execute("""
+            SELECT id, type, amount, time, description
+            FROM payments
+            WHERE type = 'withdrawal'""")
+        rv = []
+        for (id, type, amount, time, description) in payments:
+            rv.append({
+                "id" : id,
+                "type" : type,
+                "amount" : amount,
+                "time" : date.fromisoformat(time),
+                "description" : description
+            })
+        return rv
+
 def get_payment(payment_id: int):
     with get_connection() as conn:
         cursor = conn.cursor()
