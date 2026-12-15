@@ -1,7 +1,7 @@
 from src.database import init_db
 from src.items.payment import Payment
 from src.items.payment_flow import PaymentFlow
-from src.items.Investment import Investment
+from src.items.investment import Investment
 
 
 def main():
