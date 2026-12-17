@@ -1,6 +1,7 @@
 # Investitionsrechner
 
 🇬🇧 Python study project for dynamic investment appraisal using **FastAPI** and **SQLite**. Connects theoretical Business Administration with practical coding skills.
+
 🇩🇪 Python-Studienprojekt zur dynamischen Investitionsrechnung (**Kapitalwert**, **Amortisation**, **Interner Zinsfuß**) mit **FastAPI** und **SQLite**. Verbindet Theorie aus BWL-Vorlesungen mit praktischem Coding.
 
 ## Run / Starten
