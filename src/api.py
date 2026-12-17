@@ -19,6 +19,11 @@ app = FastAPI()
 
 init_db()
 
+
+
+
+#Payments
+
 @app.get("/payments")
 def read_all_payment():
     payments = get_all_payments()
